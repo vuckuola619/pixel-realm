@@ -423,6 +423,20 @@ body.sl .arw{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template
 
 /* v38 */
 body.sl #tutb{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(460px,72vw)!important;max-width:none!important;top:calc(54px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
+
+/* v39 cutscenes */
+#cut{position:fixed;inset:0;z-index:45;pointer-events:auto;touch-action:none}#cut.hide{display:none}
+#cut .lb{position:absolute;left:0;right:0;height:13vh;background:#000;transition:transform .35s ease}#cut .lb.t{top:0;transform:translateY(-100%)}#cut .lb.b{bottom:0;transform:translateY(100%)}#cut.in .lb{transform:none}#cut.out .lb.t{transform:translateY(-100%)}#cut.out .lb.b{transform:translateY(100%)}
+#cut .ctitle{position:absolute;left:0;right:0;top:38%;text-align:center;color:#fff;animation:ctl 1.3s ease both}#cut .ctitle.hide{display:none}#cut .ctitle span{display:block;font:9px "Press Start 2P",monospace;letter-spacing:6px;color:#ffd23f;margin-bottom:12px}#cut .ctitle b{font:18px "Press Start 2P",monospace;font-weight:400;letter-spacing:2px;text-shadow:0 0 18px rgba(255,210,63,.6),3px 3px 0 #000}
+@keyframes ctl{0%{opacity:0;letter-spacing:14px;filter:blur(6px)}25%{opacity:1;letter-spacing:2px;filter:none}85%{opacity:1}100%{opacity:0}}
+#cut .cbox{position:absolute;left:50%;bottom:calc(13vh + 10px);transform:translate(-50%,20px);width:min(94vw,620px);display:flex;gap:12px;align-items:flex-start;background:rgba(18,14,34,.94);box-shadow:0 0 0 3px #ffd23f,6px 6px 0 rgba(0,0,0,.5);padding:12px;opacity:0;transition:.25s}#cut .cbox.show{opacity:1;transform:translate(-50%,0)}#cut .cbox.evil{box-shadow:0 0 0 3px #7dff9b,0 0 24px rgba(125,255,155,.4),6px 6px 0 rgba(0,0,0,.5)}
+#cut canvas{flex:none;width:64px;height:64px;image-rendering:pixelated;background:#2a2450;box-shadow:inset 0 0 0 2px #4a4080}
+#cut .ctxt{flex:1;min-width:0;position:relative}#cut .ctxt b{display:block;font:9px "Press Start 2P",monospace;font-weight:400;color:#ffd23f;margin-bottom:6px}#cut .cbox.evil .ctxt b{color:#7dff9b}#cut .ctxt p{margin:0;font:21px/1.25 "VT323",monospace;color:#fff;min-height:52px}#cut .ctxt small{position:absolute;right:0;bottom:-4px;color:#ffd23f;animation:ubp 1s steps(2) infinite}
+#cut .cskip{position:absolute;right:12px;top:calc(13vh + 10px);margin:0;padding:8px 12px;font-size:8px;background:rgba(0,0,0,.6);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
+body.incut #ab,body.incut #sk,body.incut #ub,body.incut #pad,body.incut #sk2,body.incut #sk3,body.incut #wart,body.incut #ultb,body.incut #armb,body.incut #hrb,body.incut #wsw,body.incut #vnp,body.incut #fmp,body.incut #kmp,body.incut #hmp,body.incut #tutb{visibility:hidden!important}
+#cutq{position:fixed;left:50%;top:28%;transform:translateX(-50%);z-index:20;text-align:center;pointer-events:none;opacity:0;color:#fff}#cutq span{display:block;font:8px "Press Start 2P",monospace;letter-spacing:5px;color:#ffd23f;margin-bottom:8px}#cutq b{font:13px "Press Start 2P",monospace;font-weight:400;text-shadow:3px 3px 0 #000,0 0 14px rgba(255,210,63,.5);white-space:nowrap}#cutq.go{animation:ctl 1.8s ease both}
+body.sl #cut .cbox{zoom:var(--u,1);bottom:calc(13vh + 4px)}body.sl #cut .lb{height:10vh}
+.cuttg{margin:8px 8px 0 0!important}
 </style></head><body>
 <canvas id="c"></canvas><div id="sa"></div>
 <div id="pad"><div id="kn"></div></div><button id="ps">❚❚</button><button id="mt">🔊</button><button id="wk">🎽</button><button id="shp">🛒</button><button id="ub">⚡0%</button><button id="sk">💨</button><button id="sk2">➕</button><button id="sk3">➕</button><button id="ab">⚔️</button>
@@ -1061,7 +1075,7 @@ if(a.l>0&&p.inv<=0){const dn2=Math.hypot(a.x-p.x,a.y-p.y);if(dn2<5){a.l=0;hurtP(
 eb=eb.filter(a=>a.l>0);bl=bl.filter(b=>b.l>0);if(p.nmcd>0)p.nmcd-=dt;chkNearMiss(dt);
 en=en.filter(e=>{if(e.rm)return false;if(e.hp>0)return true;kill(e);return false});
 for(const k of pk){if(!k.tr&&Math.hypot(k.x-p.x,k.y-p.y)<p.mag)k.tr=1;if(k.tr&&rnd()<.4)pt.push({x:k.x,y:k.y,vx:0,vy:0,l:.22,c:'#ffd23f',z:0,vz:0});if(k.vx===undefined){k.vx=(rnd()-.5)*90;k.vy=(rnd()-.5)*90;k.z=0;k.vz=80+rnd()*40}if(k.vx||k.vy){const nx=k.x+k.vx*dt,ny=k.y+k.vy*dt;if(!sol(nx,ny)){k.x=nx;k.y=ny}const dc=Math.max(0,1-9*dt);k.vx*=dc;k.vy*=dc;if(Math.abs(k.vx)+Math.abs(k.vy)<2)k.vx=k.vy=0}if(k.vz!==undefined&&(k.z>0||k.vz>0)){k.vz-=320*dt;k.z+=k.vz*dt;if(k.z<=0){k.z=0;k.vz=Math.abs(k.vz)>25?-k.vz*.5:0}}const dx=p.x-k.x,dy=p.y-k.y,d=Math.hypot(dx,dy)||1;if(d<p.mag){k.x+=dx/d*120*dt;k.y+=dy/d*120*dt}
-if(d<7){k.dead=1;if(k.t==='g'){p.xp+=Math.ceil(k.v*(p.xpB||1));score+=2;sfx(900,.06,'sine',.04);while(p.xp>=p.need){p.xp-=p.need;p.lvl++;p.need=Math.round(p.need*1.3+2);p.hp=Math.min(p.max,p.hp+2);SV.skpts=(SV.skpts||0)+1;burst(p.x,p.y,'#ffd23f',28);burst(p.x,p.y,'#4fc3f7',16);ban.s='⭐ LEVEL '+p.lvl+'! +1 🔮 poin skill';ban.t=1.8;askUp()}}else if(k.t==='c'){p.coins++;score+=10;qprog('coin',1);sfx(1200,.08,'sine',.04,1700)}else{p.hp=Math.min(p.max,p.hp+1);sfx(500,.15,'sine',.05,800)}}}
+if(d<7){k.dead=1;if(k.t==='g'){p.xp+=Math.ceil(k.v*(p.xpB||1));score+=2;sfx(900,.06,'sine',.04);while(p.xp>=p.need){p.xp-=p.need;p.lvl++;p.need=Math.round(p.need*1.36+3);p.hp=Math.min(p.max,p.hp+2);SV.skpts=(SV.skpts||0)+1;burst(p.x,p.y,'#ffd23f',28);burst(p.x,p.y,'#4fc3f7',16);ban.s='⭐ LEVEL '+p.lvl+'! +1 🔮 poin skill';ban.t=1.8;askUp()}}else if(k.t==='c'){p.coins++;score+=10;qprog('coin',1);sfx(1200,.08,'sine',.04,1700)}else{p.hp=Math.min(p.max,p.hp+1);sfx(500,.15,'sine',.05,800)}}}
 pk=pk.filter(k=>!k.dead);if(pk.length>160)pk.splice(0,pk.length-160);
 if(pt.length>380*Math.max(.5,QMD))pt.splice(0,(pt.length-380*Math.max(.5,QMD))|0);
 if(!p.dead&&!daily){baitT-=dt;if(baitT<=0){baitT=45+rnd()*30;toast(BAIT[baitI%BAIT.length]);baitI++;if(baitI===1)sfx(120,.5,'sawtooth',.03,60)}}
@@ -1285,7 +1299,7 @@ fpsA=fpsA*.95+(1/Math.max(dt,.001))*.05;
 if(!paused&&!pz){if(fpsA<(fpsCap?fpsCap*.75:45)&&QMD>.4&&window.qOv==null){QMD=Math.max(.4,QMD-.08)}else if(fpsA>(fpsCap?fpsCap*.93:56)&&QMD<1&&window.qOv==null){QMD=Math.min(1,QMD+.04)}}
 if(js.on&&performance.now()-jsLast>2500){js.on=false;js.x=js.y=0}if(!paused&&!pz)pollPad();
 if(hs>0)hs=Math.max(0,hs-dt);if(hitStop>0){hitStop-=dt}else if(!paused&&!pz){if(window.HOME&&HOME.on)updHome(dt);else update(dt)}if(!$('wd').classList.contains('hide'))drawPv();
-const k=Math.min(1,dt*7);camX+=(p.x+(moving?p.fx*16:0)-W/S/2-camX)*k;camY+=(p.y+(moving?p.fy*16:0)-H/S/2-camY)*k;draw()}
+const k=Math.min(1,dt*7);{const cc=(typeof CUTC!=='undefined'&&CUTC)?CUTC:null,k2=cc?Math.min(1,dt*2.5):k,tx_=cc?cc.x:p.x+(moving?p.fx*16:0),ty_=cc?cc.y:p.y+(moving?p.fy*16:0);camX+=(tx_-W/S/2-camX)*k2;camY+=(ty_-H/S/2-camY)*k2}draw()}
 function start(d){daily=d?1:0;pz=0;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}reset();paused=false;ban.s=daily?'🌍 Dunia Harian: sama untuk semua pemain!':'Geser layar untuk jalan · serangan otomatis';ban.t=4;['ti','ov','up'].forEach(i=>$(i).classList.add('hide'));introDlg()}
 $('wb').onclick=wopen;$('wb2').onclick=wopen;$('wc').onclick=()=>$('wd').classList.add('hide');$('sk').addEventListener('pointerdown',e=>{skillReq=1;e.preventDefault()});$('sk2').addEventListener('pointerdown',e=>{skillReq=2;e.preventDefault()});$('sk3').addEventListener('pointerdown',e=>{skillReq=3;e.preventDefault()});$('ws').onclick=()=>{SV.sw=((SV.sw||0)+1)%((SV.unl||0)+1);save();wsLabel()};$('dgo').onclick=()=>{$('dg').classList.add('hide');paused=(pend>0&&!$('up').classList.contains('hide'))||shopOpen};$('go').onclick=()=>{clearRun();start(0)};$('cont').onclick=()=>restoreRun();$('bbr').onclick=bbShow;$('dl').onclick=()=>start(1);$('re').onclick=()=>start(daily);
 $('endGo').onclick=()=>{$('end').classList.add('hide');SV.ending=1;achvUnlock('ngp');NGP=(SV.ngp||0)+1;SV.ngp=NGP;start(daily);ban.s='✦ NEW GAME+ '+NGP+' — musuh lebih kuat, hadiah lebih besar';ban.t=4};
@@ -3595,6 +3609,78 @@ function tapInfo(x,y,n,h){V6TI={x,y,n,h,l:2.6}}var V6TI=null;
  if(V6TI){V6TI.l-=dt;if(V6TI.l<=0)V6TI=null}_up2(dt)}}
 {const _pv4=pushV35;pushV35=function(it,vis){_pv4(it,vis);try{if(V6TI){const o=V6TI;it.push({y:1e9-1,f:()=>{ctx.save();ctx.translate(Math.round(o.x),Math.round(o.y-22));ctx.scale(1/S,1/S);const a=Math.min(1,o.l*2);ctx.globalAlpha=a;ctx.font='10px "Press Start 2P"';const w1=ctx.measureText(o.n).width;ctx.font='17px "VT323"';const w2=ctx.measureText(o.h).width,w=Math.min(260,Math.max(w1,w2))+18;ctx.fillStyle='#1a1020';ctx.fillRect(-w/2-2,-40,w+4,42);ctx.fillStyle='#241c40';ctx.fillRect(-w/2,-38,w,38);ctx.fillStyle='#ffd23f';ctx.fillRect(-w/2,-38,w,2);ctx.fillRect(-3,2,6,4);ctx.textAlign='center';ctx.font='10px "Press Start 2P"';ctx.fillStyle='#ffd23f';ctx.fillText(o.n,0,-22);ctx.font='17px "VT323"';ctx.fillStyle='#fff';ctx.fillText(o.h,0,-7,250);ctx.restore()}})}
   if(AUTO){const a=AUTO;it.push({y:a.y-7,f:()=>{ctx.save();ctx.globalAlpha=.6+.3*Math.sin(clk*8);ctx.strokeStyle='#ffd23f';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(a.x,a.y-2,8,4,0,0,6.283);ctx.stroke();ctx.restore()}})}}catch(e){__ef(e,'v38d')}}}
+
+
+// ===================== v39: STORY CUTSCENES per quest/boss/portal + BALANCE (speed cap, slower pacing, power-scaled monsters) =====================
+var CUTC=null,CUT={on:0};
+const SPK={elder:{n:['Tetua Hasan','Elder Hasan'],skin:'#f2b68c',hair:'#e8e8e8',beard:'#f4f4f4',robe:'#6a3fa0',hat:'#22222c'},hero:{n:['Kamu','You'],skin:'#f2b68c',hair:'#3a2210',robe:'#2b6cb0'},vill:{n:['Warga','Villager'],skin:'#c98a65',hair:'#1a1020',robe:'#e07a5f'},merch:{n:['Pedagang Misterius','Mystery Merchant'],skin:'#d9a07a',hair:'#5b2e12',robe:'#3d5a80',hat:'#c1121f'},king:{n:['RAJA SLIME','SLIME KING'],slime:1},girl:{n:['Aisyah','Aisyah'],skin:'#f2b68c',hair:'#1a1020',robe:'#2e9e47',hijab:'#2e9e47'}};
+// ---- story script: per world & quest type ----
+const WSTORY=[
+ ['Padang Hijau','Green Meadow','Kabut lendir Raja Slime mulai menyelimuti Padang Hijau. Sumur-sumur keruh, ladang layu.','The Slime King\'s ooze-fog is creeping over the Green Meadow. Wells are murky, fields are wilting.'],
+ ['Gurun Senja','Dusk Desert','Di gurun, para kafilah dulu berjalan mengikuti bintang. Kini monster mengintai di balik bukit pasir.','Caravans once crossed this desert by the stars. Now monsters lurk behind every dune.'],
+ ['Salju Abadi','Eternal Snow','Salju abadi menyimpan jejak Raja Slime. Lantainya licin — langkahmu harus mantap.','The eternal snow hides the Slime King\'s trail. The ice is slippery — keep your footing.'],
+ ['Gunung Api','Volcano','Markas terakhir Raja Slime. Inilah ujian sejati keberanian dan kesabaranmu.','The Slime King\'s final lair. The true test of your courage and patience.']];
+const QSTORY={
+ kill:[['elder','Monster-monster itu makin berani mendekati desa. Usir mereka, Nak — tapi jangan sombong.','The monsters grow bolder near the village. Drive them off, child — but stay humble.'],['hero','Bismillah. Aku siap!','Bismillah. I\'m ready!']],
+ rescue:[['vill','Tolong! Saudaraku terjebak di sisi timur pulau, dikepung monster!','Help! My brother is trapped on the east side, surrounded by monsters!'],['elder','Antar dia pulang ke kemah dengan selamat. Menolong sesama itu amal yang besar.','Bring him safely back to camp. Helping others is a great good deed.']],
+ ks:[['elder','Makhluk-makhluk itu mengotori sumber air kita. Basmi mereka sebelum mereka berkembang biak.','Those creatures foul our water. Clear them out before they multiply.']],
+ find:[['merch','Psst… kata orang, ada pedagang yang hanya muncul di tepi pulau. Barangnya… langka.','Psst… they say a merchant only appears at the island\'s edge. Rare wares…'],['hero','Pedagang misterius? Aku harus menemukannya.','A mystery merchant? I have to find them.']],
+ coin:[['elder','Desa butuh dana untuk membangun kembali rumah yang rusak. Kumpulkan koin — yang halal ya.','The village needs funds to rebuild. Gather coins — honestly earned, mind you.']],
+ cross:[['girl','Di pulau seberang ada petunjuk tentang asal kabut lendir. Naiki rakit di pantai!','The island across the sea holds a clue to the ooze-fog. Take the raft on the beach!']],
+ surv:[['elder','Malam ini mereka menyerang serentak. Bertahanlah, dan ingat: sabar itu senjata.','Tonight they strike all at once. Hold on — and remember, patience is a weapon.'],['hero','Aku tidak akan mundur.','I won\'t back down.']],
+ chest:[['elder','Leluhur kita menyimpan bekal di peti-peti tua. Bukalah, gunakan untuk kebaikan.','Our ancestors stored supplies in old chests. Open them, and use them well.']],
+ crate:[['vill','Monster bersembunyi di balik tong dan peti kayu! Hancurkan semuanya!','Monsters are hiding behind barrels and crates! Smash them all!']],
+ elite:[['girl','Ada monster beraura ungu — jauh lebih kuat dari biasanya. Hati-hati!','There\'s a monster with a purple aura — far stronger than usual. Careful!']],
+ nohit:[['elder','Ujian kelincahan: jangan biarkan satu serangan pun mengenaimu.','A test of agility: don\'t let a single attack touch you.']],
+ boss:[['king','HOHOHO! Siapa bocah kecil yang berani mengusik kerajaanku?!','HOHOHO! Who is this little pest daring to disturb my kingdom?!','boss'],['hero','Kabutmu berakhir hari ini, Raja Slime!','Your fog ends today, Slime King!'],['king','Kita lihat saja… SERBU!','We\'ll see about that… ATTACK!','boss']]};
+const BOSSWIN=[['king','Ti-tidak mungkin… kabutku… memudar…','N-no… my fog… is fading…','boss'],['elder','Alhamdulillah! Langit kembali cerah. Kekuatan sejati datang dari hati yang bersih.','Alhamdulillah! The sky is clear again. True strength comes from a pure heart.'],['hero','Tapi… dia kabur ke dunia berikutnya. Aku harus mengejarnya!','But… he fled to the next world. I must chase him!']];
+const PORTALC=[['girl','Lihat! Portal ke dunia berikutnya terbuka!','Look! The portal to the next world is open!','portal'],['elder','Pergilah dengan doa kami. Jangan lupa pulang ke desa.','Go with our prayers. Don\'t forget to come home.']];
+// ---- portrait drawing ----
+function cutFace(g,s,t){g.clearRect(0,0,48,48);g.imageSmoothingEnabled=false;const r=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},K='#1a1020';g.save();g.scale(3,3);
+ if(s.slime){const b=Math.round(Math.sin(t*6));r(K,1,4+b,14,12-b);r('#5ec04a',2,5+b,12,10-b);r('#8de07a',3,5+b,8,2);r('#ffd23f',3,1+b,10,3);r('#ffd23f',3,0+b,2,1);r('#ffd23f',7,0+b,2,1);r('#ffd23f',11,0+b,2,1);r('#e63946',7,2+b,2,1);r(K,4,8+b,2,3);r(K,10,8+b,2,3);r('#fff',4,8+b,1,1);r('#fff',10,8+b,1,1);r(K,6,12,4,1);r('#7a1020',7,12,2,1);g.restore();return}
+ r(s.robe,2,12,12,4);r(K,3,2,10,10);r(s.skin,4,3,8,8);if(s.hijab){r(s.hijab,3,1,10,3);r(s.hijab,2,3,2,9);r(s.hijab,12,3,2,9);r(s.hijab,4,11,8,2)}else{r(s.hair,4,2,8,2);r(s.hair,4,3,1,3);r(s.hair,11,3,1,2)}if(s.hat){r(K,3,0,10,3);r(s.hat,4,0,8,2)}
+ const bl=(t%3.3)<.12;if(!bl){r(K,6,6,1,2);r(K,9,6,1,2)}else{r(K,6,7,1,1);r(K,9,7,1,1)}r('rgba(255,120,140,.5)',5,8,1,1);r('rgba(255,120,140,.5)',10,8,1,1);const talk=CUT.typing&&Math.sin(t*20)>0;r(talk?'#7a2030':'#a0473a',7,9,2,talk?2:1);
+ if(s.beard){r(s.beard,5,9,6,3);r(s.beard,6,12,4,1)}g.restore()}
+// ---- cutscene engine ----
+function cutPlay(lines,opt){if(!lines||!lines.length)return;opt=opt||{};CUT={on:1,lines,i:-1,t:0,typing:0,shown:'',done:opt.done,prevPaused:paused,title:opt.title};paused=true;document.body.classList.add('incut');let K=$('cut');
+ if(!K){K=document.createElement('div');K.id='cut';K.innerHTML='<i class="lb t"></i><i class="lb b"></i><div class="ctitle"></div><div class="cbox"><canvas width="48" height="48"></canvas><div class="ctxt"><b></b><p></p><small>▼</small></div></div><button class="cskip">'+'SKIP »'+'</button>';document.body.appendChild(K);
+  K.addEventListener('pointerdown',e=>{if(e.target.closest('.cskip'))return;e.preventDefault();cutNext()});K.querySelector('.cskip').onclick=e=>{e.stopPropagation();cutEnd()};addEventListener('keydown',e=>{if(!CUT.on)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();cutNext()}if(e.key==='Escape')cutEnd()})}
+ K.querySelector('.cskip').textContent=LG('LEWATI »','SKIP »');const tt=K.querySelector('.ctitle');if(opt.title){tt.innerHTML='<span>'+opt.title[0]+'</span><b>'+opt.title[1]+'</b>';tt.classList.remove('hide')}else tt.classList.add('hide');
+ K.classList.remove('hide');K.classList.remove('out');void K.offsetWidth;K.classList.add('in');sfx(330,.3,'sine',.04,660);setTimeout(()=>cutNext(),opt.title?1300:350);
+ const fc=K.querySelector('canvas').getContext('2d');(function anim(){if(!CUT.on)return;const L=CUT.lines[CUT.i];if(L){const s=SPK[L[0]];cutFace(fc,s,performance.now()/1000)}requestAnimationFrame(anim)})()}
+function cutNext(){if(!CUT.on)return;const K=$('cut');if(CUT.typing){CUT.typing=0;clearInterval(CUT.tm);K.querySelector('p').textContent=CUT.full;K.querySelector('small').style.visibility='visible';return}
+ CUT.i++;if(CUT.i>=CUT.lines.length){cutEnd();return}const L=CUT.lines[CUT.i],s=SPK[L[0]];K.querySelector('.ctitle').classList.add('hide');K.querySelector('.cbox').classList.add('show');K.querySelector('.cbox').classList.toggle('evil',!!s.slime);
+ K.querySelector('b').textContent=LN(s.n);const full=LG(L[1],L[2]);CUT.full=full;CUT.typing=1;const pe=K.querySelector('p');pe.textContent='';K.querySelector('small').style.visibility='hidden';let n=0;clearInterval(CUT.tm);
+ CUT.tm=setInterval(()=>{n+=2;pe.textContent=full.slice(0,n);if(n%6===0)sfx(s.slime?180:520+rnd()*120,.02,'square',.015,s.slime?120:600);if(n>=full.length){clearInterval(CUT.tm);CUT.typing=0;K.querySelector('small').style.visibility='visible'}},22);
+ // camera
+ const c=L[3];if(c==='boss'&&typeof bossE!=='undefined'&&bossE){CUTC={x:bossE.x,y:bossE.y};shake=.35}else if(c==='portal'&&portal){CUTC={x:portal.x,y:portal.y}}else CUTC=null}
+function cutEnd(){if(!CUT.on)return;clearInterval(CUT.tm);const K=$('cut');K.classList.remove('in');K.classList.add('out');setTimeout(()=>K.classList.add('hide'),280);CUTC=null;const d=CUT.done;CUT={on:0};document.body.classList.remove('incut');paused=false;if(d)try{d()}catch(e){}}
+function cutQuick(title,sub){let q=$('cutq');if(!q){q=document.createElement('div');q.id='cutq';document.body.appendChild(q)}q.innerHTML='<span>'+title+'</span><b>'+sub+'</b>';q.classList.remove('go');void q.offsetWidth;q.classList.add('go')}
+// ---- triggers ----
+SV.seenCut=SV.seenCut||{};
+function cutWhenFree(fn,tries){tries=tries||0;const dg=$('dg');const busy=paused||(dg&&!dg.classList.contains('hide'))||(typeof BQ!=='undefined'&&BQ.on)||(window.HOME&&HOME.on)||!$('ti').classList.contains('hide');if(busy&&tries<80){setTimeout(()=>cutWhenFree(fn,tries+1),400);return}if(!busy)fn()}
+var lastQK=null;
+{const _qs=qstart;qstart=function(){_qs();try{const q=Q[qi];if(!q)return;const key=WLD+':'+qi+':'+(Q.round||1);if(key===lastQK)return;lastQK=key;const sk='w'+WLD+'q'+qi;const L=QSTORY[q.t];
+ const title=[LG('QUEST '+(qi+1)+'/'+Q.length,'QUEST '+(qi+1)+'/'+Q.length),q.l||''];
+ if(SV.opt&&SV.opt.nocut){cutQuick(title[0],LG(q.txt,q.txt));return}
+ if(!SV.seenCut[sk]&&L){SV.seenCut[sk]=1;try{save()}catch(e){}const lines=(qi===0&&(Q.round||1)===1)?[['elder',...WSTORY[Math.min(3,WLD)].slice(2)],...L]:L;cutWhenFree(()=>cutPlay(lines,{title:[qi===0?LG(WSTORY[Math.min(3,WLD)][0],WSTORY[Math.min(3,WLD)][1]).toUpperCase():title[0],q.l||'']}))}
+ else cutWhenFree(()=>cutQuick(title[0],q.l||''))}catch(e){__ef(e,'v39q')}}}
+{const _k3=kill;kill=function(e){const r=_k3(e);try{if(e.k==='k'){const sk='bw'+WLD;if(!SV.seenCut[sk]){SV.seenCut[sk]=1;save();setTimeout(()=>cutWhenFree(()=>cutPlay(BOSSWIN,{title:[LG('RAJA SLIME','SLIME KING'),LG('TUMBANG!','DEFEATED!')]})),900)}else setTimeout(()=>cutQuick(LG('RAJA SLIME','SLIME KING'),LG('TUMBANG!','DEFEATED!')),900)}}catch(er){}return r}}
+var _lastPortal=null;
+// ---- BALANCE ----
+// 1) quest targets: longer, so a run doesn't fly by
+for(const W2 of QDEF)for(const q of W2){if(q.__b)continue;q.__b=1;if(['kill','ks','coin','crate'].includes(q.t)){q.n=Math.ceil(q.n*1.7);if(q.txt)q.txt=q.txt.replace(/\d+/,q.n)}else if(q.t==='chest'){q.n+=1;q.txt=q.txt.replace(/\d+/,q.n)}else if(q.t==='surv'||q.t==='nohit'){q.n=Math.round(q.n*1.3);q.l=q.l.replace(/\d+/,q.n);q.txt=q.txt.replace(/\d+/,q.n)}}
+// 2) monsters scale with the hero's permanent power
+function heroPF(){try{const st=SV.stat||{},tal=SV.tal||{};const s=(st.str||0)+(st.agi||0)+(st.vit||0)+(st.int||0),tr=(tal.w||0)+(tal.r||0)+(tal.m||0);return Math.min(2.6,1+.025*s+.05*tr+.045*wLv()+.03*aLv()+(setOn()?.15:0)+(SV.army||[]).length*.04)}catch(e){return 1}}
+{const _sp=spawn;spawn=function(k){const e=_sp(k);try{if(e){const f=heroPF()*(1+Math.max(0,(p.lvl||1)-8)*.03);e.hp=Math.ceil(e.hp*f);e.mx=e.hp;if(f>1.6)e.dm=(e.dm||1)+(e.k==='k'?1:0)}}catch(er){}return e}}
+{const _bh=bHP;bHP=function(k,lead){return Math.ceil(_bh(k,lead)*Math.sqrt(heroPF()))}}
+// 3) movement speed: soft cap so stacked buffs don't turn the hero into a rocket
+{const _up3=update;update=function(dt){_up3(dt);try{if(p&&!p.dead){const base=62,cap=base*1.42;if(p.spd>cap){p.__xs=(p.__xs||0)+(p.spd-cap);p.spd=cap}}
+ if(portal&&portal!==_lastPortal){_lastPortal=portal;const sk='po'+WLD;if(!SV.seenCut[sk]){SV.seenCut[sk]=1;save();setTimeout(()=>cutWhenFree(()=>cutPlay(PORTALC,{title:[LG('PORTAL','PORTAL'),LG('TERBUKA','OPENED')]})),1200)}}else if(!portal)_lastPortal=null}catch(e){}}}
+// 4) level curve a bit steeper
+// (patched in-place: p.need grows 1.36x+3 instead of 1.3x+2)
+// settings toggle for cutscenes (in hero panel stats tab footer)
+{const _rs=renderStat;renderStat=function(g,dt){_rs(g,dt);try{const b=document.createElement('button');b.className='buy cuttg';b.textContent=(SV.opt&&SV.opt.nocut)?LG('CUTSCENE: MATI','CUTSCENES: OFF'):LG('CUTSCENE: NYALA','CUTSCENES: ON');b.onclick=()=>{SV.opt=SV.opt||{};SV.opt.nocut=!SV.opt.nocut;save();renderHero()};dt.appendChild(b);const r=document.createElement('button');r.className='buy cuttg';r.textContent=LG('TONTON ULANG CERITA','REPLAY STORY');r.onclick=()=>{SV.seenCut={};save();closeHero();cutPlay([['elder',...WSTORY[Math.min(3,WLD)].slice(2)],...(QSTORY[(Q[qi]||{}).t]||[])],{title:[LG(WSTORY[Math.min(3,WLD)][0],WSTORY[Math.min(3,WLD)][1]).toUpperCase(),(Q[qi]||{}).l||'']})};dt.appendChild(r)}catch(e){}}}
 
 </script>
 <script>
