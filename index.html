@@ -1,4 +1,12 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><script>
+/* boot guard: if the game script fails to start (truncated download, old cache, script error), show a clear message instead of a dead menu */
+(function(){var errs=[];window.addEventListener('error',function(e){errs.push((e.message||'error')+(e.lineno?' @'+e.lineno:''))});
+function show(){if(window.__booted)return;var id=(navigator.language||'').toLowerCase().indexOf('id')===0||/"lang":"id"/.test(localStorage.getItem('pxr')||'');var d=document.createElement('div');d.id='bootfail';
+d.setAttribute('style','position:fixed;inset:0;z-index:99999;background:#0d0a1a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:18px/1.35 monospace');
+d.innerHTML='<b style="color:#ffd23f;font-size:20px">'+(id?'Game belum termuat sempurna':'The game did not finish loading')+'</b><span>'+(id?'Biasanya karena koneksi lambat atau versi lama tersimpan. Muat ulang untuk mencoba lagi — progresmu aman.':'Usually a slow connection or an old cached copy. Reload to try again — your progress is safe.')+'</span><button id="bootrl" style="font:16px monospace;padding:14px 26px;background:#ffd23f;border:0;color:#1a1020;cursor:pointer">'+(id?'MUAT ULANG':'RELOAD')+'</button><small style="opacity:.55;font-size:13px;max-width:90vw;word-break:break-word">'+(errs.slice(0,3).join(' | ')||'no-start')+'</small>';
+document.body.appendChild(d);document.getElementById('bootrl').onclick=function(){location.reload()}}
+window.addEventListener('load',function(){setTimeout(show,2500)});setTimeout(show,12000)})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -3228,7 +3236,7 @@ function npcExcl(n){if(n.id==='chief'){const q=SV.vq;if(!q)return '#ffd23f';if(q
 
 // ================= HUD BUTTONS =================
 function v5Btn(id,ic,label,fn){let b=$(id);if(!b){b=document.createElement('button');b.id=id;document.body.appendChild(b);b.onclick=e=>{e.stopPropagation();fn()};b.innerHTML='<span class="i5">'+icoSVG(ic,20)+'</span>'+(label?'<small>'+label+'</small>':'')+'<i class="dot5"></i>'}return b}
-function v5Hud(){const ingame=!!(p&&!p.dead&&!(window.HOME&&HOME.on));
+function v5Hud(){const _ti=$('ti'),_ld=$('land');const ingame=!!(p&&!p.dead&&!(window.HOME&&HOME.on))&&!!_ti&&_ti.classList.contains('hide')&&!(_ld&&!_ld.classList.contains('hide')&&getComputedStyle(_ld).display!=='none');
  const hb=v5Btn('hrb','star','',()=>openHero('stat'));hb.setAttribute('aria-label',LG('Pahlawan','Hero'));hb.classList.toggle('hide',!ingame);hb.classList.toggle('has',(SV.stp||0)>0||(SV.tlp||0)>0);
  const u=ultSel(),ub=v5Btn('ultb',u?ULTS[u].ic:'star','ULT',castUlt);ub.classList.toggle('hide',!ingame||!u);if(u){const pc=Math.round(100*(1-V5.ucd/V5.umax));ub.style.setProperty('--p',pc+'%');ub.style.setProperty('--c',ULTS[u].c);ub.classList.toggle('rdy',V5.ucd<=0);if(ub.__u!==u){ub.__u=u;ub.querySelector('.i5').innerHTML=icoSVG(ULTS[u].ic,20)}}
  const ab2=v5Btn('armb','heart','',()=>{SV.amode=((SV.amode||0)+1)%3;if(SV.amode===2)for(const a of V5.army){a.gx=p.x;a.gy=p.y}save();sfx(600,.08,'square',.04,900);toast('⚔ '+LG('Pasukan: ','Army: ')+LG(MODES[SV.amode][0],MODES[SV.amode][1]),'#ffd23f');v5Hud()});
@@ -3682,6 +3690,8 @@ function heroPF(){try{const st=SV.stat||{},tal=SV.tal||{};const s=(st.str||0)+(s
 // settings toggle for cutscenes (in hero panel stats tab footer)
 {const _rs=renderStat;renderStat=function(g,dt){_rs(g,dt);try{const b=document.createElement('button');b.className='buy cuttg';b.textContent=(SV.opt&&SV.opt.nocut)?LG('CUTSCENE: MATI','CUTSCENES: OFF'):LG('CUTSCENE: NYALA','CUTSCENES: ON');b.onclick=()=>{SV.opt=SV.opt||{};SV.opt.nocut=!SV.opt.nocut;save();renderHero()};dt.appendChild(b);const r=document.createElement('button');r.className='buy cuttg';r.textContent=LG('TONTON ULANG CERITA','REPLAY STORY');r.onclick=()=>{SV.seenCut={};save();closeHero();cutPlay([['elder',...WSTORY[Math.min(3,WLD)].slice(2)],...(QSTORY[(Q[qi]||{}).t]||[])],{title:[LG(WSTORY[Math.min(3,WLD)][0],WSTORY[Math.min(3,WLD)][1]).toUpperCase(),(Q[qi]||{}).l||'']})};dt.appendChild(r)}catch(e){}}}
 
+
+window.__booted=1;setInterval(function(){try{v5Hud()}catch(e){}},700);
 </script>
 <script>
 (function(){function lay(){const w=innerWidth,h=innerHeight,sl=w>h&&h<=500;document.body.classList.toggle('sl',sl);document.documentElement.style.setProperty('--u',sl?Math.max(.62,Math.min(1,h/420)).toFixed(3):'1')}
