@@ -448,6 +448,11 @@ body.sl #cut .cbox{zoom:var(--u,1);bottom:calc(13vh + 4px)}body.sl #cut .lb{heig
 
 /* v42 */
 .h5set span.dim{opacity:.45}.h5inv{display:flex;flex-wrap:wrap;gap:5px}.h5inv span{font:15px VT323,monospace;color:#fff;padding:3px 7px;border:2px solid;background:#171230}.h5inv span b{color:#ffd23f;font-weight:400}.h5inv span.dim{opacity:.4}#hero .stm{overflow-x:auto;flex-wrap:nowrap}#hero .stm button{flex:none}
+
+/* v44: touch targets never smaller than ~44px even when HUD is scaled down */
+#hrb,#armb,#ps,#mt,#shp,#wk,#stg,#jrn,#sk2,#sk3,#wsw,#ultb,#wart{position:fixed}
+#hrb::before,#armb::before,#ps::before,#mt::before,#shp::before,#wk::before,#stg::before,#jrn::before,#sk2::before,#sk3::before,#wsw::before,#ultb::before,#wart::before{content:'';position:absolute;inset:-7px}
+body.sl #hrb::before,body.sl #armb::before,body.sl #ps::before,body.sl #mt::before,body.sl #shp::before,body.sl #wk::before,body.sl #stg::before,body.sl #jrn::before,body.sl #sk2::before,body.sl #sk3::before,body.sl #wsw::before,body.sl #ultb::before,body.sl #wart::before{inset:-10px}
 </style></head><body>
 <canvas id="c"></canvas><div id="sa"></div>
 <div id="pad"><div id="kn"></div></div><button id="ps">❚❚</button><button id="mt">🔊</button><button id="wk">🎽</button><button id="shp">🛒</button><button id="ub">⚡0%</button><button id="sk">💨</button><button id="sk2">➕</button><button id="sk3">➕</button><button id="ab">⚔️</button>
@@ -1226,7 +1231,7 @@ const tx=(s,x,y,c,al)=>{ctx.textAlign=al||'left';ctx.fillStyle='#000';ctx.fillTe
 function draw(){
 if(window.HOME&&HOME.on){try{drawHome()}catch(e){__ef(e,'home')}return}ctx.setTransform(1,0,0,1,0,0);try{prepChunks()}catch(e){__ef(e,'chk');CHOK.clear()}ctx.setTransform(1,0,0,1,0,0);R('#1b1730',0,0,W,H);
 const sk=shake>0?3*((SV.opt&&SV.opt.shk!=null)?SV.opt.shk:1):0,cx=Math.round(camX)+Math.round((rnd()-.5)*sk),cy=Math.round(camY)+Math.round((rnd()-.5)*sk);
-ctx.setTransform(S,0,0,S,-cx*S,-cy*S);
+ctx.setTransform(S,0,0,S,-Math.round(cx*S),-Math.round(cy*S));
 const it=[],vis=o=>o.x>cx-30&&o.x<cx+W/S+30&&o.y>cy-30&&o.y<cy+H/S+30;
 try{blitChunks()}catch(e){CHOK.clear()}
 for(let y=Math.floor(cy/T);y<=Math.ceil((cy+H/S)/T);y++)for(let x=Math.floor(cx/T);x<=Math.ceil((cx+W/S)/T);x++){const m=(x<0||y<0||x>=N||y>=N)?0:M[y*N+x];
@@ -3908,6 +3913,32 @@ function lightPass(cx,cy,dk){const A=lpAmbient(),vw=W/S,vh=H/S,lum=(A.r+A.g+A.b)
  // emissive bloom (additive, small) — a little by day, stronger in the dark
  const bk=.18+.5*Math.max(A.night,(1-lum));if((QMD>=.75&&(A.night>.03||A.warm>.25))||(A.night>.3&&QMD>=.5)){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';for(const s of S2){const [x,y,r,col,a,bl]=s;if(!bl||a<=0)continue;const R2=r*S*.9;ctx.globalAlpha=Math.min(.7,a*bk);ctx.drawImage(lpSprite(col),(x-cx)*S-R2/2,(y-cy)*S-R2/2,R2,R2)}ctx.restore()}
  return on}
+
+// ===================== v44: POLISH PASS (from pixelcore + pixel-art / mobile-game-dev / game-audio / game-ui-design / game-feel skills) =====================
+// 1) 60 fps cap on high-refresh screens (thermal + battery + steadier pacing), unless the player chose a cap
+(function(){let n=0,t0=0;function probe(ts){if(!t0)t0=ts;n++;if(n<40)return requestAnimationFrame(probe);const ms=(ts-t0)/(n-1);SV.opt=SV.opt||{};if(ms<12.5&&!SV.opt.cap){SV.opt.cap=60;window.__autoCap=1}}requestAnimationFrame(probe)})();
+// 2) audio voice limiter: never more than 14 voices; the same sound within 28 ms is merged (no clipping, less CPU in big fights)
+{const _s=sfx,live=[],lastF=new Map();sfx=function(f,d,ty,v,f2){const now=performance.now();while(live.length&&live[0]<now)live.shift();if(live.length>=14)return;const k=(ty||'q')+Math.round(f/20);const lt=lastF.get(k)||0;if(now-lt<28)return;lastF.set(k,now);if(lastF.size>200)lastF.clear();live.push(now+(d||.1)*1000);live.sort((a,b)=>a-b);return _s(f,d,ty,v,f2)}}
+// 3) ambient life: bird flocks with ground shadows, fish leaping near shore, leaves drifting from trees; fireflies now give light
+var LIFE={b:[],f:[],l:[],bt:6,ft:3,lt:.5};
+function isWater(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T);return tx>=0&&ty>=0&&tx<N&&ty<N&&M[ty*N+tx]===0}
+function updLife2(dt){if(inVault||(window.HOME&&HOME.on)||(typeof BQ!=='undefined'&&BQ.on))return;const night=Math.max(0,-Math.sin((t%120)/120*6.283))>.1,vw=W/S,vh=H/S;
+ LIFE.bt-=dt;if(LIFE.bt<=0&&!night&&WLD!==3&&QMD>=.6){LIFE.bt=14+rnd()*16;const dir=rnd()<.5?1:-1,y0=camY+vh*(.15+rnd()*.5),n=4+((rnd()*4)|0);for(let i=0;i<n;i++)LIFE.b.push({x:(dir>0?camX-30:camX+vw+30)-dir*(i%3)*10-dir*rnd()*8,y:y0+(i-n/2)*6+rnd()*4,vx:dir*(46+rnd()*6),ph:rnd()*6,z:34+rnd()*10,t:0});if(rnd()<.5)sfx(2400,.08,'sine',.012,2900)}
+ for(const b of LIFE.b){b.t+=dt;b.x+=b.vx*dt;b.y+=Math.sin(b.t*2+b.ph)*4*dt}LIFE.b=LIFE.b.filter(b=>b.t<(vw+80)/40);
+ LIFE.ft-=dt;if(LIFE.ft<=0&&QMD>=.6){LIFE.ft=2+rnd()*4;for(let k=0;k<16;k++){const x=camX+rnd()*vw,y=camY+rnd()*vh;if(isWater(x,y)&&isWater(x+18,y)&&Math.hypot(x-p.x,y-p.y)<170){LIFE.f.push({x,y,t:0,T:.9,dir:rnd()<.5?1:-1});break}}}
+ for(const f of LIFE.f){f.t+=dt;if(!f.sp&&f.t>.05){f.sp=1;for(let i=0;i<5;i++)pt.push({x:f.x,y:f.y,vx:(rnd()-.5)*30,vy:-20-rnd()*20,l:.4,c:'#cfefff',s:1})}if(!f.sp2&&f.t>f.T-.05){f.sp2=1;for(let i=0;i<4;i++)pt.push({x:f.x+f.dir*18,y:f.y,vx:(rnd()-.5)*24,vy:-14-rnd()*14,l:.35,c:'#cfefff',s:1});rg.push({x:f.x+f.dir*18,y:f.y+1,r:8,l:.5,L:.5,c:'207,239,255'})}}LIFE.f=LIFE.f.filter(f=>f.t<f.T);
+ LIFE.lt-=dt;if(LIFE.lt<=0&&(WLD===0||WLD===1)&&QMD>=.6){LIFE.lt=.35+rnd()*.5;for(let k=0;k<6;k++){const tx=Math.floor((camX+rnd()*vw)/T),ty=Math.floor((camY+rnd()*vh)/T);if(tx>0&&ty>0&&tx<N&&ty<N&&M[ty*N+tx]===3){LIFE.l.push({x:tx*T+8+(rnd()-.5)*8,y:ty*T-6,z:14+rnd()*6,vx:(typeof WND!=='undefined'&&WND.on?WND.dir*WND.str*30:6)+(rnd()-.5)*6,t:0,ph:rnd()*6,c:WLD===1?'#c9a35a':['#7ec850','#f4a261','#e9c46a'][(rnd()*3)|0]});break}}}
+ for(const l of LIFE.l){l.t+=dt;l.x+=(l.vx+Math.sin(l.t*3+l.ph)*10)*dt;l.z-=7*dt;if(l.z<0)l.z=0}LIFE.l=LIFE.l.filter(l=>l.t<4.5);if(LIFE.l.length>40)LIFE.l.splice(0,LIFE.l.length-40)}
+function drawLifeShadows(){for(const b of LIFE.b){ctx.globalAlpha=.18;R('#000',Math.round(b.x)-2,Math.round(b.y+b.z),4,1);ctx.globalAlpha=1}}
+function drawLifeTop(){for(const b of LIFE.b){const x=Math.round(b.x),y=Math.round(b.y),fl=Math.sin(b.t*14+b.ph)>0;R('#1a1020',x-1,y,3,1);if(fl){R('#1a1020',x-3,y-1,2,1);R('#1a1020',x+2,y-1,2,1)}else{R('#1a1020',x-3,y+1,2,1);R('#1a1020',x+2,y+1,2,1)}}
+ for(const f of LIFE.f){const k=f.t/f.T,x=Math.round(f.x+f.dir*18*k),y=Math.round(f.y-Math.sin(k*Math.PI)*12);R('#1a1020',x-3,y-1,6,3);R('#9fc5e8',x-2,y,4,1);R(f.dir>0?'#1a1020':'#1a1020',x-f.dir*4,y-1,1,3);R('#fff',x+f.dir*2,y,1,1)}
+ for(const l of LIFE.l){const x=Math.round(l.x),y=Math.round(l.y-l.z+(l.z>0?0:0));const fl=Math.sin(l.t*6+l.ph)>0;R(l.c,x,y,fl?2:1,1);if(l.z<=0){ctx.globalAlpha=Math.max(0,1-(l.t-3.5));R(l.c,x,y,2,1);ctx.globalAlpha=1}}}
+{const _up7=update;update=function(dt){_up7(dt);try{updLife2(dt)}catch(e){__ef(e,'v44l')}}}
+{const _pv8=pushV35;pushV35=function(it,vis){_pv8(it,vis);try{if(LIFE.b.length||LIFE.f.length||LIFE.l.length){it.push({y:-1e9+3,f:drawLifeShadows});it.push({y:1e9-3,f:drawLifeTop})}}catch(e){}}}
+{const _ls=lpSources;lpSources=function(cx,cy,vw,vh,night){const L=_ls(cx,cy,vw,vh,night);try{if(night>.05)for(const a of AMB)if(a.ty==='fly'){const fade=Math.min(1,a.t,a.L-a.t);if(fade>0&&a.x>cx-10&&a.y>cy-10&&a.x<cx+vw+10&&a.y<cy+vh+10)L.push([a.x,a.y,10,'#d8ff7a',.7*fade*(.6+.4*Math.sin(clk*5+a.ph)),1])}}catch(e){}return L}}
+// 4) game feel: squash & stretch on dash, landing pop after a dash, damage-number pop
+{let lastDash=0,land=0;const _dp2=drawP;drawP=function(){const d=p.dash>0;if(d&&!lastDash)land=0;if(!d&&lastDash)land=.16;lastDash=d;if(land>0)land-=dtG||.016;
+ const sx=d?1.18:land>0?1+land*1.6:1,sy=d?.84:land>0?1-land*1.4:1;if(sx===1&&sy===1)return _dp2();ctx.save();ctx.translate(p.x,p.y+7);ctx.scale(sx,sy);ctx.translate(-p.x,-p.y-7);try{_dp2()}finally{ctx.restore()}}}
 
 window.__booted=1;setInterval(function(){try{v5Hud()}catch(e){}},700);
 </script>
