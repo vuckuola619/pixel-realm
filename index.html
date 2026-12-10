@@ -3691,6 +3691,58 @@ function heroPF(){try{const st=SV.stat||{},tal=SV.tal||{};const s=(st.str||0)+(s
 {const _rs=renderStat;renderStat=function(g,dt){_rs(g,dt);try{const b=document.createElement('button');b.className='buy cuttg';b.textContent=(SV.opt&&SV.opt.nocut)?LG('CUTSCENE: MATI','CUTSCENES: OFF'):LG('CUTSCENE: NYALA','CUTSCENES: ON');b.onclick=()=>{SV.opt=SV.opt||{};SV.opt.nocut=!SV.opt.nocut;save();renderHero()};dt.appendChild(b);const r=document.createElement('button');r.className='buy cuttg';r.textContent=LG('TONTON ULANG CERITA','REPLAY STORY');r.onclick=()=>{SV.seenCut={};save();closeHero();cutPlay([['elder',...WSTORY[Math.min(3,WLD)].slice(2)],...(QSTORY[(Q[qi]||{}).t]||[])],{title:[LG(WSTORY[Math.min(3,WLD)][0],WSTORY[Math.min(3,WLD)][1]).toUpperCase(),(Q[qi]||{}).l||'']})};dt.appendChild(r)}catch(e){}}}
 
 
+// ===================== v40: DETAILED ICE LAKES — depth, cracks, bubbles, sheen, frosty rims, skate scratches, thin-ice cracking, slash shards, fire melt + steam, ice-enchant freeze =====================
+const ICEC=['#d3f0fc','#bce6f8','#a2d8f1','#86c7e8','#6fb5dd'];
+var ICE={dec:new Map(),scr:[],lx:0,ly:0,st:0,sT:0};
+function iceDec(k){let d=ICE.dec.get(k);if(!d){d={melt:0,crk:0};ICE.dec.set(k,d)}return d}
+function onIce(x,y){if(!(HZ[WLD]||{}).ice)return -1;const tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=N||ty>=N)return -1;const k=ty*N+tx;return M[k]===14?k:-1}
+function iceTile(x,y,sx,sy,L){const h=hh(x,y),h2=hh(x*7+3,y*5+1),v=vn(x+91,y+17,5),K=y*N+x,d=ICE.dec.get(K);
+ R(ICEC[Math.min(4,Math.floor(v*5))],sx,sy,T,T);
+ // deep cold streaks + frosted lighter patches
+ if(v>.62){R('rgba(40,110,170,.18)',sx+((h*6)|0),sy+4+((h2*6)|0),8,2)}R('rgba(255,255,255,.12)',sx+((h*8)|0),sy+((h2*9)|0),6,3);
+ // trapped bubbles
+ if(h2<.3){const bx=sx+3+((h*8)|0),by=sy+6+((h2*14)|0);R('rgba(255,255,255,.75)',bx,by,1,1);R('rgba(255,255,255,.45)',bx+3,by+3,2,2);R('rgba(255,255,255,.9)',bx+3,by+3,1,1)}
+ // hairline cracks (two-tone)
+ if(h<.22){let cx=sx+2+((h2*9)|0),cy=sy+2+((h*7)|0);for(let k=0;k<3;k++){const dx=hh(x+k,y*3)>.5?1:-1;const n=2+((hh(x*3,y+k)*3)|0);for(let j=0;j<n;j++){if(cx>=sx&&cx<sx+T&&cy>=sy&&cy<sy+T){R('rgba(50,110,160,.4)',cx,cy+1,1,1);R('rgba(242,251,255,.85)',cx,cy,1,1)}cx+=dx;cy+=j%2}}}
+ // moving sheen band (reflection)
+ const band=((clk*30-(x+y)*16)%300+300)%300;if(band<T*2){const o=band-T;for(let k=0;k<T;k++){const xx=k+o;if(xx>=0&&xx<T-1)R('rgba(255,255,255,.32)',sx+xx,sy+T-1-k,2,1)}}
+ // frosty snow rims + ice-thickness lip
+ const up=L(x,y-1),dn=L(x,y+1),lf=L(x-1,y),rt=L(x+1,y);
+ if(!up){R('#ffffff',sx,sy,T,2);if(h>.5)R('#ffffff',sx+2+((h2*6)|0),sy+2,5,1);R('#cbe8f6',sx,sy+2+(h>.5?1:0),T,1)}
+ if(!lf){R('#f6fcff',sx,sy,2,T);if(h2>.6)R('#f6fcff',sx+2,sy+4,1,5);R('#cbe8f6',sx+2,sy,1,T)}
+ if(!rt){R('#eaf6fc',sx+T-2,sy,2,T);R('#a9d7ee',sx+T-3,sy,1,T)}
+ if(!dn){R('#5d9ec6',sx,sy+T-3,T,1);R('#3f7ea8',sx,sy+T-2,T,2)}
+ // glint star
+ if(Math.sin(clk*1.7+x*1.3+y*.7)>.94){const gx=sx+3+((hh(y,x)*9)|0),gy=sy+3+((hh(x*2,y)*9)|0);R('#fff',gx-1,gy,3,1);R('#fff',gx,gy-1,1,3)}
+ // dynamic: melt puddle / thin-ice crack
+ if(d){if(d.melt>0){const a=Math.min(1,d.melt/1.5);ctx.globalAlpha=a*.85;ctx.fillStyle='#2f6f9f';ctx.beginPath();ctx.ellipse(sx+8,sy+8,8.5,6.5,0,0,6.283);ctx.fill();ctx.fillStyle='#3d86b8';ctx.beginPath();ctx.ellipse(sx+8,sy+7.5,6.5,4.8,0,0,6.283);ctx.fill();ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(sx+5,sy+5,3,1);ctx.globalAlpha=a*.6;const rr=((clk*1.2+h)%1)*6;ctx.strokeStyle='#bfe7fb';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(sx+8,sy+8,1+rr,(1+rr)*.6,0,0,6.283);ctx.stroke();ctx.globalAlpha=1}
+  if(d.crk>.05){ctx.globalAlpha=Math.min(1,d.crk);const cx=sx+8,cy=sy+8;for(let a=0;a<6;a++){const ang=a*1.047+h*2,len=3+d.crk*5+(hh(x+a,y)*3);for(let j=1;j<len;j++){const px=Math.round(cx+Math.cos(ang)*j),py=Math.round(cy+Math.sin(ang)*j*.8);R('rgba(40,90,140,.6)',px,py+1,1,1);R('#ffffff',px,py,1,1)}}R('#ffffff',cx-1,cy-1,2,2);ctx.globalAlpha=1}}}
+function iceShards(x,y,n,col){for(let i=0;i<n;i++){const a=rnd()*6.283,s=30+rnd()*70;pt.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.6-30,l:.35+rnd()*.3,c:col||(i%3?'#e6f7ff':'#9be7ff'),s:i%2?2:1})}}
+function iceSteam(x,y,n){for(let i=0;i<n;i++)pt.push({x:x+(rnd()-.5)*10,y:y+(rnd()-.5)*6,vx:(rnd()-.5)*8,vy:-14-rnd()*14,l:.9+rnd()*.6,c:'rgba(235,240,248,.55)',s:3})}
+function iceMelt(k,x,y,t){if(k<0)return;const d=iceDec(k);const was=d.melt>0;d.melt=Math.max(d.melt,t||6);d.crk=0;iceSteam(x,y,was?2:7);if(!was)sfx(1600,.18,'sawtooth',.02,500)}
+// tile renderer: use the detailed ice
+{const _hz=hzTile;hzTile=function(x,y,sx,sy){const H=HZ[WLD]||HZ[0];if(H.ice){iceTile(x,y,sx,sy,(a,b)=>M[b*N+a]===14);return}return _hz(x,y,sx,sy)}}
+// hits on ice: shards; fire melts, ice freezes solid
+{const _he=hitE;hitE=function(e,dm,w,col){const r=_he(e,dm,w,col);try{const k=onIce(e.x,e.y+(e.r||4));if(k>=0){iceShards(e.x,e.y+2,5);const el=(SV.ench||{})[SV.sel.weapon||0];
+  if(el==='fire'||(col&&/^#ff(6|7|8|9|a)/i.test(col)&&p.fire)){iceMelt(k,e.x,e.y+4,6)}
+  else if(el==='ice'){e.frz=Math.max(e.frz||0,1.6);e.slow=Math.max(e.slow||0,1.6);e.v5frz=Math.max(e.v5frz||0,1.6);iceShards(e.x,e.y-2,6,'#ffffff');if(rnd()<.3)sfx(2000,.06,'triangle',.03,2600)}}}catch(er){}return r}}
+// flames melt ice
+{const _fl=flame;flame=function(x,y,n,o){const r=_fl(x,y,n,o);try{const k=onIce(x,y);if(k>=0)iceMelt(k,x,y,7)}catch(e){}return r}}
+// quakes crack every ice tile around
+{const _qk=quake;quake=function(x,y,big){const r=_qk(x,y,big);try{if((HZ[WLD]||{}).ice){const R2=big?4:2,tx=Math.floor(x/T),ty=Math.floor(y/T);for(let yy=ty-R2;yy<=ty+R2;yy++)for(let xx=tx-R2;xx<=tx+R2;xx++){if(xx<0||yy<0||xx>=N||yy>=N)continue;const k=yy*N+xx;if(M[k]===14&&Math.hypot(xx-tx,yy-ty)<=R2){iceDec(k).crk=1;if(rnd()<.4)iceShards(xx*T+8,yy*T+8,3)}}}}catch(e){}return r}}
+// update: skate scratches, thin-ice cracking under a standing hero, melt refreeze
+{const _up4=update;update=function(dt){_up4(dt);try{if(!(HZ[WLD]||{}).ice||!p||p.dead)return;const k=onIce(p.x,p.y+4),mvd=Math.hypot(p.x-ICE.lx,p.y-ICE.ly);
+ if(k>=0){if(mvd>.25){ICE.st=0;ICE.sT+=dt;if(ICE.sT>.05){ICE.sT=0;ICE.scr.push({x1:ICE.lx,y1:ICE.ly+6,x2:p.x,y2:p.y+6,l:3});if(ICE.scr.length>160)ICE.scr.shift();if(rnd()<.25)pt.push({x:p.x,y:p.y+6,vx:(rnd()-.5)*20,vy:-8,l:.3,c:'#ffffff',s:1})}}
+  else{ICE.st+=dt;if(ICE.st>1.1){const d=iceDec(k);if(d.melt<=0){const c0=d.crk;d.crk=Math.min(1,d.crk+dt*.45);if(Math.floor(c0*6)!==Math.floor(d.crk*6)){sfx(2400+rnd()*600,.04,'square',.02,1800);iceShards(p.x,p.y+6,2)}}}}
+  const d0=ICE.dec.get(k);if(d0&&d0.melt>0){p.tsm=Math.min(p.tsm||1,.7);if(mvd>.3&&rnd()<.3)pt.push({x:p.x+(rnd()-.5)*6,y:p.y+6,vx:(rnd()-.5)*30,vy:-26,l:.35,c:'#9fd8f5',s:1})}}
+ else ICE.st=0;ICE.lx=p.x;ICE.ly=p.y;
+ for(const s of ICE.scr)s.l-=dt;ICE.scr=ICE.scr.filter(s=>s.l>0);
+ for(const [kk,d] of ICE.dec){if(d.melt>0){d.melt-=dt;if(d.melt<=0){d.melt=0;const x2=(kk%N)*T+8,y2=Math.floor(kk/N)*T+8;iceShards(x2,y2,3,'#ffffff')}}if(kk!==k&&d.crk>0)d.crk=Math.max(0,d.crk-dt*.05);if(d.melt<=0&&d.crk<=0)ICE.dec.delete(kk)}
+ // burning enemies on ice melt it
+ for(const e of en){if(e.burn>0||e.brn>0){const k2=onIce(e.x,e.y+(e.r||4));if(k2>=0&&rnd()<dt*3)iceMelt(k2,e.x,e.y+4,4)}}}catch(e){__ef(e,'v40u')}}}
+{const _pv5=pushV35;pushV35=function(it,vis){_pv5(it,vis);try{if(ICE.scr.length)it.push({y:-1e9+1,f:()=>{ctx.save();ctx.lineWidth=1;for(const s of ICE.scr){ctx.globalAlpha=Math.min(.7,s.l*.35);ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.moveTo(s.x1-2,s.y1);ctx.lineTo(s.x2-2,s.y2);ctx.moveTo(s.x1+2,s.y1);ctx.lineTo(s.x2+2,s.y2);ctx.stroke()}ctx.restore()}})}catch(e){}}}
+setInterval(()=>{if(!(HZ[WLD]||{}).ice){ICE.dec.clear();ICE.scr.length=0}},3000);
+
 window.__booted=1;setInterval(function(){try{v5Hud()}catch(e){}},700);
 </script>
 <script>
