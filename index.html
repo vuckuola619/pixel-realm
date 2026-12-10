@@ -1,4 +1,6 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><script>
+<!DOCTYPE html><html lang="id"><head>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta charset="utf-8"><script>
 /* boot guard: if the game script fails to start (truncated download, old cache, script error), show a clear message instead of a dead menu */
 (function(){var errs=[];window.addEventListener('error',function(e){errs.push((e.message||'error')+(e.lineno?' @'+e.lineno:''))});
 function show(){if(window.__booted)return;var id=(navigator.language||'').toLowerCase().indexOf('id')===0||/"lang":"id"/.test(localStorage.getItem('pxr')||'');var d=document.createElement('div');d.id='bootfail';
@@ -567,7 +569,7 @@ const ROLES=[{n:'Ksatria',c:0,hp:2,inv:1.3,rg:4,d:'HP +2, kebal lebih lama saat 
 const FRIENDS=[{n:'Tanpa teman',c:0,d:'Jalan sendiri'},{n:'🐕 Anjing',c:0,lock:0,d:'Mengejar & menggigit musuh · reward Dunia 1'},{n:'🧚 Peri',c:0,lock:1,d:'Menembak sihir & menyembuhkan · reward Dunia 2'},{n:'🪨 Golem Mini',c:0,lock:2,d:'Hentakan area · reward Dunia 3'},{n:'🔥 Burung Api',c:0,lock:3,d:'Menyambar musuh dgn ledakan · reward Dunia 4'}];
 const CAT=[['🎭 Role',ROLES,'role'],['🐾 Teman 1',FRIENDS,'f1','friend'],['🐾 Teman 2',FRIENDS,'f2','friend'],['🧑 Skin',SKINS,'skin'],['🛡 Armor',ARMS,'armor'],['⚔ Senjata',WPNS,'weapon'],['✨ Skill',SKLS,'skill'],['🎨 Wajah & Warna',null,'edit'],['📖 Bestiari',null,'dex'],['🏅 Medali',null,'ach'],['🏺 Relik',null,'relic'],['⚒ Tempa',null,'craft']];
 let SV={coins:50,own:{skin:[0],armor:[0],weapon:[0],skill:[0]},sel:{skin:0,armor:0,weapon:0,skill:0},dex:{},shiny:{},mat:{},relic:{},ach:{},relicB:{}},br=[],bf=[],eb=[],fx=[],ns=[],hs=0,hf=0,WLD=0,Q=[],qi=0,portal=null,npc=null,al=[],cyc=0,FOAM='#d6f1ff',npcT=0,mt=[],lt=[],rg=[],hole=null,orb=0,orA=0,bm=null,camp=null,cape=[],nv=0,skillReq=0,tab=0,daily=0,pz=0,dstr='',lastMsg='',QMD=1,slowT=1,musT=0,musI=0,aiD=[],tor=null,sw2=[],slowE=0,slam=null,flashC=0,ult=0,ultMax=100,cine=0,flashW=0,nextMini=55,stats={dt:0,kt:{}};
-try{let o=null;try{o=JSON.parse(localStorage.getItem('pxr2'))}catch(e){o=null}if(!o||!o.sel||!o.own){try{const b=JSON.parse(localStorage.getItem('pxr2_bak'));if(b&&b.sel&&b.own)o=b}catch(e){}}if(o&&o.sel&&o.own){Object.assign(SV,o);['dex','shiny','mat','relic','ach','relicB'].forEach(k=>{if(!SV[k])SV[k]={}})}}catch(e){}
+try{let o=null;try{o=JSON.parse(localStorage.getItem('pxr2'))}catch(e){o=null}if(!o||!o.sel||!o.own){try{const b=JSON.parse(localStorage.getItem('pxr2_bak'));if(b&&b.sel&&b.own)o=b}catch(e){}}if(o&&o.sel&&o.own){try{o=secSan(o)}catch(e){}Object.assign(SV,o);['dex','shiny','mat','relic','ach','relicB'].forEach(k=>{if(!SV[k])SV[k]={}})}}catch(e){}
 SV.slots=SV.slots||[0,null,null];SV.skpts=SV.skpts||0;SV.tree=SV.tree||{};SV.frag=SV.frag||0;SV.ngp=SV.ngp||0;
 SV.own.role=SV.own.role||[0];SV.own.friend=SV.own.friend||[0];SV.sel.role=SV.sel.role||0;SV.sel.f1=SV.sel.f1||0;SV.sel.f2=SV.sel.f2||0;SV.unl=SV.unl||0;SV.sw=SV.sw||0;
 const save=()=>{try{SV.lastSave=Date.now();const j=JSON.stringify(SV);localStorage.setItem('pxr2',j);if(!save.bt||Date.now()-save.bt>60000){save.bt=Date.now();localStorage.setItem('pxr2_bak',j)}}catch(e){}};
@@ -1319,7 +1321,7 @@ function start(d){daily=d?1:0;pz=0;try{AC=AC||new(window.AudioContext||window.we
 $('wb').onclick=wopen;$('wb2').onclick=wopen;$('wc').onclick=()=>$('wd').classList.add('hide');$('sk').addEventListener('pointerdown',e=>{skillReq=1;e.preventDefault()});$('sk2').addEventListener('pointerdown',e=>{skillReq=2;e.preventDefault()});$('sk3').addEventListener('pointerdown',e=>{skillReq=3;e.preventDefault()});$('ws').onclick=()=>{SV.sw=((SV.sw||0)+1)%((SV.unl||0)+1);save();wsLabel()};$('dgo').onclick=()=>{$('dg').classList.add('hide');paused=(pend>0&&!$('up').classList.contains('hide'))||shopOpen};$('go').onclick=()=>{clearRun();start(0)};$('cont').onclick=()=>restoreRun();$('bbr').onclick=bbShow;$('dl').onclick=()=>start(1);$('re').onclick=()=>start(daily);
 $('endGo').onclick=()=>{$('end').classList.add('hide');SV.ending=1;achvUnlock('ngp');NGP=(SV.ngp||0)+1;SV.ngp=NGP;start(daily);ban.s='✦ NEW GAME+ '+NGP+' — musuh lebih kuat, hadiah lebih besar';ban.t=4};
 $('endShare').onclick=async()=>{const msg='✦ TAMAT! Aku tumbangkan Raja Slime ABADI di Pixel Realm!\n⭐ '+score+' poin · Lv'+p.lvl+' · '+p.kills+' kills · NG+'+(SV.ngp||0)+'\n⌁ Fragmen anomali: '+(SV.frag||0)+'/3\nUdah sampai ending? ▶ '+location.href;lastMsg=msg;try{if(navigator.share){await navigator.share({text:msg})}else{await navigator.clipboard.writeText(msg);toast('📋 Teks ending disalin!')}}catch(e){}};
-$('endFb').onclick=()=>{const fb=prompt('💬 Masukan / bug / ide fitur untuk Pixel Realm:','');if(fb&&fb.trim()){SV.feedback=(SV.feedback||[]).concat(fb.trim().slice(0,280));save();toast('Terima kasih! Masukan lu tersimpan ✓','#7dff9b');$('endFb').textContent='✓ MASUKAN TERSIMPAN'}};
+$('endFb').onclick=()=>{const fb=prompt('💬 Masukan / bug / ide fitur untuk Pixel Realm:','');if(fb&&fb.trim()){SV.feedback=(SV.feedback||[]).slice(-20).concat(fb.trim().replace(/[<>]/g,'').slice(0,280));save();toast('Terima kasih! Masukan lu tersimpan ✓','#7dff9b');$('endFb').textContent='✓ MASUKAN TERSIMPAN'}};
 // 🎵 quick skin switcher mid-game: cycle owned skins instantly
 const ownSkins=()=>SV.own.skin.filter(i=>i<SKINS.length);
 let shopOpen=false;
@@ -1709,7 +1711,7 @@ function nearFree(x,y){if(free(x,y,4))return{x,y};for(let r=8;r<200;r+=8)for(let
  if(r.pets)for(const [k,xp] of r.pets){const a=al.find(q=>q.k===k);if(a){a.xp=Math.max(a.xp||0,xp);a.lv=petLvX(a.xp);petStats(a)}}
  if(r.wild)wildP=null;const q=nearFree(p.x,p.y);p.x=q.x;p.y=q.y;camX=p.x-W/S/2;camY=p.y-H/S/2}catch(e){}return ok}}
 function saveCode(){petPersist();return 'PR1:'+btoa(unescape(encodeURIComponent(JSON.stringify(SV))))}
-function loadCode(code){try{code=(code||'').trim().replace(/\s+/g,'');if(!code.startsWith('PR1:'))return'Kode harus diawali PR1:';const o=JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));if(!o||!o.sel||!o.own)return'Kode tidak valid';
+function loadCode(code){try{code=(code||'').trim().replace(/\s+/g,'');if(!code.startsWith('PR1:'))return'Kode harus diawali PR1:';let o=JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));if(!o||typeof o!=='object'||!o.sel||!o.own)return'Kode tidak valid';o=secSan(o);
  try{localStorage.setItem('pxr2_bak',JSON.stringify(SV))}catch(e){}for(const k of Object.keys(SV))delete SV[k];Object.assign(SV,o);save();try{dailyGift();rend();buildP()}catch(e){}return''}catch(e){return'Kode rusak / tidak lengkap'}}
 // ---------- world hazards & weather ----------
 const HZ=[{n:'Lumpur',c:['#5a3f22','#6e4d2a','#8a6438'],slow:.55},{n:'Pasir Hisap',c:['#b8904a','#c9a35a','#e0bd78'],slow:.42},{n:'Danau Es',c:['#7fc4e8','#a8dcf4','#e6f7ff'],ice:1},{n:'Lava',c:['#b81d0a','#ff5a1f','#ffc23d'],lava:1}];
@@ -2499,7 +2501,7 @@ async function gTop(){if(!GDB)return null;try{const q=await Promise.race([GDB.co
 {const _die=die;die=function(){const was=p.dead;_die();try{if(p.dead&&!was){const rk=hsAdd();const el=$('rk');const box=document.createElement('div');box.id='hsx';box.style.cssText='margin:6px 0;font-size:18px;color:#9be7ff;max-width:320px';
   box.innerHTML=(rk>=0?'<b style="color:#ffd23f">🏆 Peringkat #'+(rk+1)+' papan skor!</b><br>':'')+'<i style="color:#cfc8ff">'+hikmah()+'</i>';
   const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap';
-  if(!SV.nick){const inp=document.createElement('input');inp.maxLength=14;inp.placeholder='Nama kamu';inp.style.cssText='font:16px VT323,monospace;padding:8px;width:140px;border:0';const ok=document.createElement('button');ok.textContent='SIMPAN';ok.style.cssText='font-size:9px;padding:8px 10px';ok.onclick=()=>{const v=inp.value.trim().slice(0,14);if(!v)return;SV.nick=v;for(const h of SV.hs)if(!h.n)h.n=v;save();inp.remove();ok.remove();gSubmit()};row.appendChild(inp);row.appendChild(ok)}else gSubmit();
+  if(!SV.nick){const inp=document.createElement('input');inp.maxLength=14;inp.placeholder='Nama kamu';inp.style.cssText='font:16px VT323,monospace;padding:8px;width:140px;border:0';const ok=document.createElement('button');ok.textContent='SIMPAN';ok.style.cssText='font-size:9px;padding:8px 10px';ok.onclick=()=>{const v=inp.value.replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,14);if(!v)return;SV.nick=v;for(const h of SV.hs)if(!h.n)h.n=v;save();inp.remove();ok.remove();gSubmit()};row.appendChild(inp);row.appendChild(ok)}else gSubmit();
   const bb=document.createElement('button');bb.textContent='🏆 PAPAN SKOR';bb.style.cssText='font-size:9px;padding:8px 10px;background:#ffd23f';bb.onclick=()=>openHS();row.appendChild(bb);box.appendChild(row);const old=$('hsx');if(old)old.remove();el.parentNode.insertBefore(box,el.nextSibling)}}catch(e){__ef(e,'hs')}if(p.dead&&!was){slowT=.25;setTimeout(()=>{try{if(p.dead)$('ov').classList.remove('hide')}catch(e){}},1100)}}}
 function openHS(){let O=$('hsb');if(!O){O=document.createElement('div');O.id='hsb';O.className='ov hide';document.body.appendChild(O)}O.classList.remove('hide');renderHS()}
 function renderHS(){const O=$('hsb');O.innerHTML='<div class="sth"><div class="stt">PAPAN SKOR</div><button class="stx" aria-label="Tutup">'+icoSVG('back',16)+'</button></div><div class="stm"></div><div class="stg jg"></div>';O.querySelector('.stx').onclick=()=>O.classList.add('hide');
@@ -2946,8 +2948,8 @@ function houseCode(){const d={n:SV.nick||'',t:bLv('tent'),w:SV.home.wall||0,f:SV
 function codeModal(title,text,cta,onOk){let O=$('cdm');if(O)O.remove();O=document.createElement('div');O.id='cdm';O.innerHTML='<div class="cdb"><h3></h3><textarea spellcheck="false"></textarea><div class="cdr"><button class="ok"></button><button class="no">TUTUP</button></div><p></p></div>';document.body.appendChild(O);
  O.querySelector('h3').textContent=title;const ta=O.querySelector('textarea');ta.value=text||'';ta.placeholder='PRH1:...';const ok=O.querySelector('.ok');ok.textContent=cta;O.querySelector('.no').onclick=()=>O.remove();ok.onclick=()=>onOk(ta,O.querySelector('p'),O)}
 function visitHouse(code){try{const d=JSON.parse(decodeURIComponent(escape(atob(code.trim().replace(/^PRH1:/,'')))));if(!d||!Array.isArray(d.i))throw 0;
-  HOME.visit={home:SV.home,tent:(SV.base||{}).tent||0,moci:SV.moci,pets:HOME.pets};SV.home={items:d.i.filter(a=>DECO[a[0]]).map(a=>({id:a[0],x:a[1]|0,y:a[2]|0})),inv:{},wall:(d.w|0)%WALLS.length,floor:(d.f|0)%FLOORS.length};SV.base.tent=Math.max(1,Math.min(3,d.t|0));SV.moci=d.m?1:0;
-  const[cw,ch]=roomSize();p.x=RX+cw*8;p.y=RY+(ch-1)*16+4;HOME.pets=(d.p||[]).slice(0,4).map((k,i)=>({k,x:RX+(2+i*2)*16,y:RY+3*16,vx:0,vy:0,ph:i,face:1,lv:3,evo:1,evo2:0,cd:9,wt:i,tx:RX+(2+i*2)*16,ty:RY+3*16,i}));HOME.edit=0;homeUI();ban.s='🏠 Berkunjung ke rumah '+(d.n||'teman')+' · Kenyamanan '+comfort();ban.t=4;return true}catch(e){return false}}
+  HOME.visit={home:SV.home,tent:(SV.base||{}).tent||0,moci:SV.moci,pets:HOME.pets};SV.home={items:d.i.slice(0,300).filter(a=>Array.isArray(a)&&DECO[a[0]]).map(a=>({id:a[0],x:a[1]|0,y:a[2]|0})),inv:{},wall:(d.w|0)%WALLS.length,floor:(d.f|0)%FLOORS.length};SV.base.tent=Math.max(1,Math.min(3,d.t|0));SV.moci=d.m?1:0;
+  const[cw,ch]=roomSize();p.x=RX+cw*8;p.y=RY+(ch-1)*16+4;HOME.pets=(Array.isArray(d.p)?d.p:[]).filter(k=>Number.isInteger(k)&&k>0&&FRIENDS[k]).slice(0,4).map((k,i)=>({k,x:RX+(2+i*2)*16,y:RY+3*16,vx:0,vy:0,ph:i,face:1,lv:3,evo:1,evo2:0,cd:9,wt:i,tx:RX+(2+i*2)*16,ty:RY+3*16,i}));HOME.edit=0;homeUI();ban.s='🏠 Berkunjung ke rumah '+(String(d.n||'teman').replace(/[<>]/g,'').slice(0,14)||'teman')+' · Kenyamanan '+comfort();ban.t=4;return true}catch(e){return false}}
 function endVisit(){if(!HOME.visit)return;const v=HOME.visit;SV.home=v.home;SV.base.tent=v.tent;SV.moci=v.moci;HOME.pets=v.pets;HOME.visit=null;const[cw,ch]=roomSize();p.x=RX+cw*8;p.y=RY+(ch-1)*16+4;homeUI();ban.s='Kembali ke rumahmu';ban.t=2}
 try{const _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.HOME&&HOME.visit&&String(k).indexOf('pxr2')===0)return;return _si.call(this,k,v)}}catch(e){}
 {const _hu=homeUI;homeUI=function(){_hu();try{const bar=document.querySelector('#hui .hbar');if(!bar)return;if(HOME.visit){bar.innerHTML='';const b=document.createElement('button');b.textContent='PULANG';b.className='on';b.onclick=e=>{e.stopPropagation();endVisit()};bar.appendChild(b);const t2=document.querySelector('#hui .htop b');if(t2)t2.textContent='RUMAH TEMAN';return}
@@ -3939,6 +3941,21 @@ function drawLifeTop(){for(const b of LIFE.b){const x=Math.round(b.x),y=Math.rou
 // 4) game feel: squash & stretch on dash, landing pop after a dash, damage-number pop
 {let lastDash=0,land=0;const _dp2=drawP;drawP=function(){const d=p.dash>0;if(d&&!lastDash)land=0;if(!d&&lastDash)land=.16;lastDash=d;if(land>0)land-=dtG||.016;
  const sx=d?1.18:land>0?1+land*1.6:1,sy=d?.84:land>0?1-land*1.4:1;if(sx===1&&sy===1)return _dp2();ctx.save();ctx.translate(p.x,p.y+7);ctx.scale(sx,sy);ctx.translate(-p.x,-p.y-7);try{_dp2()}finally{ctx.restore()}}}
+
+/* ===== v45: security hardening + tuning ===== */
+function secSan(v,d){d=d||0;if(d>9)return null;
+ if(typeof v==='string')return v.replace(/[<>]/g,'').slice(0,20000);
+ if(typeof v==='number')return Number.isFinite(v)?v:0;
+ if(typeof v==='boolean'||v===null)return v;
+ if(Array.isArray(v))return v.slice(0,100000).map(x=>secSan(x,d+1));
+ if(typeof v==='object'){const o={};let n=0;for(const k of Object.keys(v)){if(k==='__proto__'||k==='constructor'||k==='prototype')continue;if(++n>50000)break;o[k]=secSan(v[k],d+1)}return o}
+ return null}
+function secCode(code){code=String(code||'');return code.length>400000?'':code}
+{const _gt=gTop;gTop=async function(){const L=await _gt();if(!Array.isArray(L))return L;const seen=new Set();return L.filter(e=>e&&typeof e==='object'&&typeof e.sc==='number'&&Number.isFinite(e.sc)&&e.sc>=0&&e.sc<5e7).map(e=>({sc:Math.floor(e.sc),n:String(e.n==null?'':e.n).replace(/[<>\u0000-\u001f‪-‮⁦-⁩]/g,'').slice(0,14),w:(e.w|0)>=0&&(e.w|0)<BIO.length?e.w|0:0,lv:Math.max(1,Math.min(999,e.lv|0)),k:Math.max(0,e.k|0),fl:Math.max(0,e.fl|0),d:Number.isFinite(e.d)?e.d:0})).filter(e=>{const key=e.n+'|'+e.sc;if(seen.has(key))return false;seen.add(key);return true})}}
+{const _vh=visitHouse;visitHouse=function(code){return _vh(secCode(code))}}
+{const _lc=loadCode;loadCode=function(code){return _lc(secCode(code))}}
+// tuning: particle soft cap scaled by adaptive quality (keeps heavy fights smooth on slow phones)
+{const _u45=update;update=function(dt){_u45(dt);try{const cap=QMD>=1?340:QMD>.6?240:160;if(pt.length>cap)pt.splice(0,pt.length-cap)}catch(e){}}}
 
 window.__booted=1;setInterval(function(){try{v5Hud()}catch(e){}},700);
 </script>
